@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web Calculator with Sub Menu</title>
+<style>
+  body {
+    background: #e0f0ff;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+
+.calculator {
+background: #1b4d8a;
+border-radius: 15px;
+padding: 20px;
+box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+width: 300px;
+position: relative;
+}
+
+.display {
+background: #cce5ff;
+border: none;
+width: 100%;
+height: 60px;
+font-size: 24px;
+text-align: right;
+border-radius: 10px;
+margin-bottom: 10px;
+padding-right: 10px;
+}
+
+.buttons button {
+width: 60px;
+height: 50px;
+margin: 5px;
+font-size: 18px;
+border: none;
+border-radius: 10px;
+background-color: #4a90e2;
+color: white;
+cursor: pointer;
+}
+
+.buttons button:hover {
+background-color: #357ab8;
+}
+
+/* Menu styling */
+.menu {
+position: absolute;
+top: 10px;
+right: 15px;
+cursor: pointer;
+font-size: 28px;
+color: black;
+font-weight: bold;
+user-select: none;
+}
+
+.submenu {
+display: none;
+position: absolute;
+top: 40px;
+right: 10px;
+background: #cce5ff;
+border-radius: 10px;
+overflow: hidden;
+box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+
+.submenu button {
+display: block;
+width: 160px;
+padding: 10px;
+border: none;
+background: #4a90e2;
+color: white;
+cursor: pointer;
+text-align: left;
+}
+
+.submenu button:hover {
+background: #357ab8;
+}
+
+.extra-panel {
+margin-top: 10px;
+background: #cce5ff;
+border-radius: 10px;
+padding: 10px;
+display: none;
+}
+
+.extra-panel input {
+width: 80%;
+padding: 5px;
+border-radius: 5px;
+border: 1px solid #4a90e2;
+}
+
+</style>
+</head>
+<body>
+
+<div class="calculator">
+  <div class="menu" id="menu">⋯</div>
+  <div class="submenu" id="submenu">
+    <button onclick="enableScientific()">Scientific Mode</button>
+    <button onclick="enableUnitConversion()">Unit Conversion</button>
+    <button onclick="enableCurrencyConversion()">Currency Conversion</button>
+  </div>
+
+  <input type="text" id="display" class="display" readonly>
+
+  <div class="buttons">
+    <button onclick="appendValue('7')">7</button>
+    <button onclick="appendValue('8')">8</button>
+    <button onclick="appendValue('9')">9</button>
+    <button onclick="appendValue('/')">÷</button>
+    <button onclick="appendValue('4')">4</button>
+    <button onclick="appendValue('5')">5</button>
+    <button onclick="appendValue('6')">6</button>
+    <button onclick="appendValue('*')">×</button>
+    <button onclick="appendValue('1')">1</button>
+    <button onclick="appendValue('2')">2</button>
+    <button onclick="appendValue('3')">3</button>
+    <button onclick="appendValue('-')">−</button>
+    <button onclick="appendValue('0')">0</button>
+    <button onclick="appendValue('.')">.</button>
+    <button onclick="calculate()">=</button>
+    <button onclick="appendValue('+')">+</button>
+    <button onclick="clearDisplay()">C</button>
+  </div>
+
+  <div class="extra-panel" id="extraPanel"></div>
+</div>
+
+<script>
+  const display = document.getElementById("display");
+  const submenu = document.getElementById("submenu");
+  const extraPanel = document.getElementById("extraPanel");
+
+  document.getElementById("menu").addEventListener("click", () => {
+    submenu.style.display = submenu.style.display === "block" ? "none" : "block";
+  });
+
+  function appendValue(value) {
+    display.value += value;
+  }
+
+  function clearDisplay() {
+    display.value = "";
+  }
+
+  function calculate() {
+    try {
+      display.value = eval(display.value);
+    } catch {
+      display.value = "Error";
+    }
+  }
+
+  function enableScientific() {
+    extraPanel.style.display = "block";
+    extraPanel.innerHTML = `
+      <button onclick="scientificFunc('sqrt')">√</button>
+      <button onclick="scientificFunc('pow')">x²</button>
+      <button onclick="scientificFunc('sin')">sin</button>
+      <button onclick="scientificFunc('cos')">cos</button>
+      <button onclick="scientificFunc('tan')">tan</button>
+    `;
+  }
+
+  function scientificFunc(type) {
+    let val = parseFloat(display.value);
+    if (isNaN(val)) return;
+    switch(type) {
+      case 'sqrt': display.value = Math.sqrt(val); break;
+      case 'pow': display.value = Math.pow(val, 2); break;
+      case 'sin': display.value = Math.sin(val).toFixed(4); break;
+      case 'cos': display.value = Math.cos(val).toFixed(4); break;
+      case 'tan': display.value = Math.tan(val).toFixed(4); break;
+    }
+  }
+
+  function enableUnitConversion() {
+    extraPanel.style.display = "block";
+    extraPanel.innerHTML = `
+      <h4>Unit Conversion (cm ↔ m)</h4>
+      <input type="number" id="unitInput" placeholder="Enter value">
+      <button onclick="convertToMeters()">To m</button>
+      <button onclick="convertToCm()">To cm</button>
+    `;
+  }
+
+  function convertToMeters() {
+    let val = document.getElementById('unitInput').value;
+    if(val) alert(val/100 + " meters");
+  }
+
+  function convertToCm() {
+    let val = document.getElementById('unitInput').value;
+    if(val) alert(val*100 + " centimeters");
+  }
+
+  function enableCurrencyConversion() {
+    extraPanel.style.display = "block";
+    extraPanel.innerHTML = `
+      <h4>Currency Conversion (USD ↔ PKR)</h4>
+      <input type="number" id="currencyInput" placeholder="Enter amount">
+      <button onclick="convertToPKR()">To PKR</button>
+      <button onclick="convertToUSD()">To USD</button>
+    `;
+  }
+
+  function convertToPKR() {
+    let val = document.getElementById('currencyInput').value;
+    if(val) alert((val*280) + " PKR");
+  }
+
+  function convertToUSD() {
+    let val = document.getElementById('currencyInput').value;
+    if(val) alert((val/280).toFixed(2) + " USD");
+  }
+</script>
+
+</body>
+</html>
